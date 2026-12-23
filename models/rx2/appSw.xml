@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sgi:interface xmlns:sgi="http://www.example.org/interface"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.example.org/interface interface.xsd ">
+	<sgi:description>Interface of the AppSW</sgi:description>
+	<sgi:types>
+		<!-- Enumerations xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->
+		<!-- General -->
+		<sgi:enum name="EnumPktType" baseType="uint8">
+			<sgi:enumElement label="PKT_TELEMETRY" value="0" type="null"></sgi:enumElement>
+			<sgi:enumElement label="PKT_TELECOMMAND" value="1" type="null"></sgi:enumElement>
+		</sgi:enum>
+		<sgi:enum name="EnumBoolean" baseType="uint8">
+			<sgi:enumElement label="BOL_FALSE" value="0" type="null"></sgi:enumElement>
+			<sgi:enumElement label="BOL_TRUE" value="1" type="null"></sgi:enumElement>
+		</sgi:enum>
+		<sgi:enum name="EnumCspPort" baseType="uint16">
+			<sgi:enumElement label="CSPPORT_DATAHANDLING" value="32" type="null"></sgi:enumElement>
+		</sgi:enum>
+		<!-- Service 1 -->
+		<sgi:enum name="EnumFid" baseType="uint16">
+			<sgi:enumElement label="FID_OK" value="0" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FID_INVALID_PLENGTH" value="1" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FID_ILLEGAL_PUS_VERSION" value="2" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FID_CS_DISCREP" value="3" type="UnexpectedValueUint16"></sgi:enumElement>
+			<sgi:enumElement label="FID_ILLEGAL_P_TYPE" value="4" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FID_LENGTH_DISCREP" value="5" type="UnexpectedValueUint16"></sgi:enumElement>
+			<sgi:enumElement label="FID_INVALID_PARAMETER_VALUE" value="6" type="InvalidParameterValue"></sgi:enumElement>
+			<sgi:enumElement label="FID_BUSY" value="7" type="null"></sgi:enumElement>
+		</sgi:enum>
+		<!-- Service 3 -->
+		<sgi:enum name="EnumHkReportId" baseType="uint16">
+			<sgi:enumElement label="HKID_ALL" value="0" type="null"></sgi:enumElement>
+			<sgi:enumElement label="HKID_HEART_BEAT" value="1" type="HkHeartBeat"></sgi:enumElement>
+			<sgi:enumElement label="HKID_NAVIGATION" value="2" type="HkNavigation"></sgi:enumElement>
+		</sgi:enum>
+		<!-- Service 5 -->
+		<sgi:enum name="EnumEventId" baseType="uint16">
+			<sgi:enumElement label="EID_MODE_CHANGE" value="0" type="Mode"></sgi:enumElement>
+			<sgi:enumElement label="EID_SEQUENCE_START" value="1" type="FunctionId"></sgi:enumElement>
+			<sgi:enumElement label="EID_SEQUENCE_END" value="2" type="FunctionId"></sgi:enumElement>
+			<sgi:enumElement label="EID_SEQUENCE_ABORT" value="3" type="FunctionId"></sgi:enumElement>
+			<sgi:enumElement label="EID_STORAGE_FAILURE" value="4" type="null"></sgi:enumElement>
+			<sgi:enumElement label="EID_DEATH_REPORT" value="5" type="DeathReport"></sgi:enumElement>
+		</sgi:enum>
+		<sgi:enum name="EnumRebootReason" baseType="uint8">
+			<sgi:enumElement label="RS_UNKNOWN" value="0" type="null"></sgi:enumElement>
+			<sgi:enumElement label="RS_COMMAND" value="1" type="null"></sgi:enumElement>
+			<sgi:enumElement label="RS_POWER_ON" value="2" type="null"></sgi:enumElement>
+			<sgi:enumElement label="RS_SW_ERROR" value="3" type="null"></sgi:enumElement>
+		</sgi:enum>
+		<!-- Service 8 -->
+		<sgi:enum name="EnumFunctionId" baseType="uint16"> <!-- TODO types -->
+			<sgi:enumElement label="FUN_REBOOT_BOARD" value="0" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FUN_RESET_SOFTWARE" value="1" type="ApidStructure"></sgi:enumElement>
+			<sgi:enumElement label="FUN_MODE_SAFE" value="13" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FUN_MODE_SCIENCE" value="14" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FUN_MODE_AUTONOMY1" value="15" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FUN_MODE_AUTONOMY2" value="16" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FUN_MODE_AUTONOMY3" value="17" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FUN_MODE_AUTONOMY4" value="18" type="null"></sgi:enumElement>
+			<sgi:enumElement label="FUN_MOVE_TO_POSITION" value="19" type="MoveToPosition"></sgi:enumElement>
+		</sgi:enum>
+		<!-- Service 128 -->
+		<sgi:enum name="EnumMode" baseType="uint8">
+			<sgi:enumElement label="MODE_SAFE" value="0" type="null"></sgi:enumElement>
+			<sgi:enumElement label="MODE_SCIENCE" value="1" type="null"></sgi:enumElement>
+			<sgi:enumElement label="MODE_AUTONOMY1" value="2" type="null"></sgi:enumElement>
+			<sgi:enumElement label="MODE_AUTONOMY2" value="3" type="null"></sgi:enumElement>
+			<sgi:enumElement label="MODE_AUTONOMY3" value="4" type="null"></sgi:enumElement>
+			<sgi:enumElement label="MODE_AUTONOMY4" value="5" type="null"></sgi:enumElement>
+		</sgi:enum>
+		<!-- Types xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -->
+		<!-- General -->
+		<sgi:structureField name="PrimaryHeader">
+			<sgi:field name="sequenceCounter" type="uint16"></sgi:field>
+		</sgi:structureField>
+		<!-- Service 1 -->
+		<sgi:structureField name="UnexpectedValueUint16">
+			<sgi:field name="expectedValue" type="uint16"></sgi:field>
+			<sgi:field name="foundValue" type="uint16"></sgi:field>
+		</sgi:structureField>
+		<sgi:structureField name="InvalidParameterValue">
+			<sgi:field name="parameterCounter" type="uint16"></sgi:field>
+		</sgi:structureField>
+		<!-- Service 3 -->
+		<sgi:structureField name="HkHeartBeat">
+			<sgi:field name="upTime" type="uint32"></sgi:field>
+			<sgi:field name="onboardTime" type="uint32"></sgi:field>
+			<sgi:field name="mode" type="EnumMode"></sgi:field>
+			<sgi:field name="processesNo" type="uint16"></sgi:field>
+			<sgi:field name="freeMemory" type="uint32"></sgi:field>
+			<sgi:field name="freeSpace" type="uint32"></sgi:field>
+			<sgi:field name="cpuLoad" type="float32"></sgi:field>
+			<sgi:field name="socTempC" type="float32"></sgi:field>
+			<sgi:field name="inputVoltageV" type="float32"></sgi:field>
+			<sgi:field name="rail1o0V" type="float32"></sgi:field>
+			<sgi:field name="rail1o0PfV" type="float32"></sgi:field>
+			<sgi:field name="rail1o2V" type="float32"></sgi:field>
+			<sgi:field name="rail1o8V" type="float32"></sgi:field>
+			<sgi:field name="rail1o8PfV" type="float32"></sgi:field>
+			<sgi:field name="rail2o5V" type="float32"></sgi:field>
+			<sgi:field name="rail2o5VPf" type="float32"></sgi:field>
+			<sgi:field name="rail3o3V" type="float32"></sgi:field>
+			<sgi:field name="systemDdrV" type="float32"></sgi:field>
+			<sgi:field name="FabricDdrV" type="float32"></sgi:field>
+			<sgi:field name="adc1V" type="float32"></sgi:field>
+			<sgi:field name="adc2V" type="float32"></sgi:field>
+			<sgi:field name="cam1ThermistorOhm" type="float32"></sgi:field>
+			<sgi:field name="cam2ThermistorOhm" type="float32"></sgi:field>
+			<sgi:field name="cam1V" type="float32"></sgi:field>
+			<sgi:field name="cam2V" type="float32"></sgi:field>
+			<sgi:field name="camsTelemV" type="float32"></sgi:field>
+			<sgi:field name="adcTel" type="float32"></sgi:field>
+			<sgi:field name="sig1TempHighReached" type="uint8"></sgi:field>
+			<sgi:field name="sig2TempLowReached" type="uint8"></sgi:field>
+			<sgi:field name="sig3Clock" type="uint8"></sgi:field>
+		</sgi:structureField>
+		<sgi:structureField name="HkNavigation">
+			<sgi:field name="positionX" type="float32"></sgi:field>
+			<sgi:field name="positionY" type="float32"></sgi:field>
+			<sgi:field name="positionZ" type="float32"></sgi:field>
+			<sgi:field name="isPositionValid" type="EnumBoolean"></sgi:field>
+			<sgi:field name="velocitiyX" type="float32"></sgi:field>
+			<sgi:field name="velocitiyY" type="float32"></sgi:field>
+			<sgi:field name="velocitiyZ" type="float32"></sgi:field>
+			<sgi:field name="isVelocityValid" type="EnumBoolean"></sgi:field>
+			<sgi:field name="pitchAngle" type="float32"></sgi:field>
+			<sgi:field name="rollAngle" type="float32"></sgi:field>
+			<sgi:field name="yawAngle" type="float32"></sgi:field>
+			<sgi:field name="isAttitudeValid" type="EnumBoolean"></sgi:field>
+		</sgi:structureField>
+		<!-- Service 5 -->
+		<sgi:structureField name="DeathReport">
+			<sgi:field name="bootCounter" type="uint32"></sgi:field>
+			<sgi:field name="rebootReason" type="EnumRebootReason"></sgi:field>
+		</sgi:structureField>
+		<sgi:structureField name="FunctionId">
+			<sgi:field name="functionId" type="EnumFunctionId"></sgi:field>
+		</sgi:structureField>
+		<sgi:structureField name="Mode">
+			<sgi:field name="mode" type="EnumMode"></sgi:field>
+		</sgi:structureField>
+		<!-- Service 8 -->
+		<sgi:structureField name="MoveToPosition">
+			<sgi:field name="positionX" type="float32"></sgi:field>
+			<sgi:field name="positionY" type="float32"></sgi:field>
+			<sgi:field name="velocitiy" type="float32"></sgi:field>
+		</sgi:structureField>
+	</sgi:types>
+	<sgi:packets>
+		<!-- Service 1 -->
+		<sgi:packet isCommand="false" name="SuccessReport" id="0x0101">
+			<sgi:description>Acknowledge Acceptance Success - This TM is dispatched when a TC has been successfully received (the TC must have had its ACK
+acceptance bit set).</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:structureField name="pusAcceptanceReport" type="PUS_AcceptanceReport" isUserCode="true"></sgi:structureField>
+		</sgi:packet>
+		<sgi:packet isCommand="false" name="FailReport" id="0x0102">
+			<sgi:description>Acknowledge Acceptance Failure - This TM is dispatched when a TC has been rejected, regardless of its ACK settings. For instance due to bad CRC</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:structureField name="pusAcceptanceReport" type="PUS_AcceptanceReport" isUserCode="true"></sgi:structureField>
+			<sgi:field name="failureId" type="EnumFid"></sgi:field>
+			<sgi:structureField name="failureInfo" type="variable" typeFromField="failureId"></sgi:structureField>
+		</sgi:packet>
+		<sgi:packet isCommand="false" name="SuccessExecutionReport" id="0x0107">
+			<sgi:description>Acknowledge Execution Success - This TM is dispatched when a TC has been successfully executed (the TC must have had its ACK
+execution bit set).</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:structureField name="pusAcceptanceReport" type="PUS_AcceptanceReport" isUserCode="true"></sgi:structureField>
+		</sgi:packet>
+		<sgi:packet isCommand="false" name="FailExecutionReport" id="0x0108">
+			<sgi:description>Acknowledge Execution Failure - This TM is dispatched when a TC has been accepted but hasn’t been successfully executed, regardless
+of its ACK settings.</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:structureField name="pusAcceptanceReport" type="PUS_AcceptanceReport" isUserCode="true"></sgi:structureField>
+			<sgi:field name="failureId" type="EnumFid"></sgi:field>
+			<sgi:structureField name="failureInfo" type="variable" typeFromField="failureId"></sgi:structureField>
+		</sgi:packet>
+		<!-- Service 3 -->
+		<!-- TC(3,5) -->
+		<sgi:packet isCommand="true" name="HkReportEnable" id="0x0305">
+			<sgi:description>Enable the Periodic Generation of Housekeeping Parameter Reports</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTcSecondaryHeader" type="PUS_TcSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="numberOfRequests" type="uint8" restriction="RANGE">
+				<sgi:restrictionDetails>
+					<sgi:fixedValue>1</sgi:fixedValue>
+				</sgi:restrictionDetails>
+			</sgi:field>
+			<sgi:field name="structureId" type="EnumHkReportId"></sgi:field>			
+		</sgi:packet>
+		<!-- TC(3,6) -->
+		<sgi:packet isCommand="true" name="HkReportDisable" id="0x0306">
+			<sgi:description>Disable the Periodic Generation of Housekeeping Parameter Reports</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTcSecondaryHeader" type="PUS_TcSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="numberOfRequests" type="uint8" restriction="RANGE">
+				<sgi:restrictionDetails>
+					<sgi:fixedValue>1</sgi:fixedValue>
+				</sgi:restrictionDetails>
+			</sgi:field>
+			<sgi:field name="structureId" type="EnumHkReportId"></sgi:field>			
+		</sgi:packet>
+		<!-- TM(3,25) -->
+		<sgi:packet isCommand="false" name="HkReport" id="0x0319">
+			<sgi:description>Informative Event</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="structureId" type="EnumHkReportId"></sgi:field>
+			<sgi:structureField name="hkData" type="variable" typeFromField="structureId"></sgi:structureField>
+		</sgi:packet>
+		<!-- TC(3,27) -->
+		<sgi:packet isCommand="true" name="HkGenerate" id="0x031B">
+			<sgi:description>Generate a One Shot Report for Housekeeping Parameter Report Structures</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTcSecondaryHeader" type="PUS_TcSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="numberOfRequests" type="uint8" restriction="RANGE">
+				<sgi:restrictionDetails>
+					<sgi:fixedValue>1</sgi:fixedValue>
+				</sgi:restrictionDetails>
+			</sgi:field>
+			<sgi:field name="structureId" type="EnumHkReportId"></sgi:field>			
+		</sgi:packet>
+		<!-- TC(3,31) -->
+		<sgi:packet isCommand="true" name="HkChangePeriod" id="0x031F">
+			<sgi:description>This Telecommand modifies the collection interval of housekeeping parameter report structures</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTcSecondaryHeader" type="PUS_TcSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="numberOfRequests" type="uint8" restriction="RANGE">
+				<sgi:restrictionDetails>
+					<sgi:fixedValue>1</sgi:fixedValue>
+				</sgi:restrictionDetails>
+			</sgi:field>
+			<sgi:field name="structureId" type="EnumHkReportId"></sgi:field>
+			<sgi:field name="collectionInterval" type="uint16"></sgi:field>						
+		</sgi:packet>
+		<!-- Service 5 -->
+		<sgi:packet isCommand="false" name="EventInformative" id="0x0501">
+			<sgi:description>Informative Event</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="eventId" type="EnumEventId"></sgi:field>
+			<sgi:structureField name="eventInfo" type="variable" typeFromField="eventId"></sgi:structureField>
+		</sgi:packet>
+		<sgi:packet isCommand="false" name="EventLowSeverity" id="0x0502">
+			<sgi:description>Low-Severity Anomaly Report</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="eventId" type="EnumEventId"></sgi:field>
+			<sgi:structureField name="eventInfo" type="variable" typeFromField="eventId"></sgi:structureField>
+		</sgi:packet>
+		<sgi:packet isCommand="false" name="EventMediumSeverity" id="0x0503">
+			<sgi:description>Medium-Severity Anomaly Report</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="eventId" type="EnumEventId"></sgi:field>
+			<sgi:structureField name="eventInfo" type="variable" typeFromField="eventId"></sgi:structureField>
+		</sgi:packet>
+		<sgi:packet isCommand="false" name="EventHighSeverity" id="0x0504">
+			<sgi:description>High-Severity Anomaly Report</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="eventId" type="EnumEventId"></sgi:field>
+			<sgi:structureField name="eventInfo" type="variable" typeFromField="eventId"></sgi:structureField>
+		</sgi:packet>
+		<!-- Service 8 -->
+		<sgi:packet isCommand="true" name="ExecuteFunction" id="0x0801">
+			<sgi:description>Requests to start the execution of a given software function.</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTcSecondaryHeader" type="PUS_TcSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="functionId" type="EnumFunctionId"></sgi:field>
+			<sgi:structureField name="functionParameters" type="variable" typeFromField="functionId"></sgi:structureField>
+		</sgi:packet>
+		<sgi:packet isCommand="true" name="StopFunction" id="0x0880">
+			<sgi:description>Stops the execution of an ongoing function.</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTcSecondaryHeader" type="PUS_TcSecondaryHeader" isUserCode="true"></sgi:structureField>
+			<sgi:field name="functionId" type="EnumFunctionId"></sgi:field>
+		</sgi:packet>
+		<!-- Service 9 -->
+		<sgi:packet isCommand="true" name="UpdateTime" id="0x0984">
+			<sgi:description>The TC is used to provide a new coarse reference to the camera for its local on board time.</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTcSecondaryHeader" type="PUS_TcSecondaryHeader" isUserCode="true" />
+			<sgi:field name="time" type="uint32"></sgi:field>
+			<sgi:field name="unused" type="uint32"></sgi:field>
+		</sgi:packet>
+		<!-- Service 17 -->
+		<sgi:packet isCommand="true" name="ConnectionTest" id="0x1101">
+			<sgi:description>This is the ping part of a ping-pong mechanism used to evaluate the responsive of the software</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTcSecondaryHeader" type="PUS_TcSecondaryHeader" isUserCode="true" />
+		</sgi:packet>
+		<sgi:packet isCommand="false" name="ConnectionReport" id="0x1102">
+			<sgi:description>This is the response to TC(17,1) used to evaluate the responsive of the software</sgi:description>
+			<sgi:structureField name="primaryHeader" type="PrimaryHeader"/>
+			<sgi:structureField name="pusTmSecondaryHeader" type="PUS_TmSecondaryHeader" isUserCode="true" />
+		</sgi:packet>
+		<!-- Service 128 -->
+		<!-- TODO -->
+		
+	</sgi:packets>
+</sgi:interface>
