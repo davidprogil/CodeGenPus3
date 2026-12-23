@@ -198,9 +198,16 @@ void generateFieldDeserializer(FILE *fh,CGDM_Field *thisField,CGDM_Interface *in
 		}
 	}
 	//user code or structure
-	else if ((thisField->isStructure)||(thisField->isUserCode))
+	else if ((thisField->isStructure))
 	{
-		fprintf(fh,"    isValid = %sDU_Deserialize%s(&structuredData->%s, outputNb, walkingNb, packetRaw, packetRawNb);\n",interface->preffix.c_str(),thisField->type.c_str(),thisField->name.c_str());
+		if (thisField->isUserCode)
+		{
+			fprintf(fh,"    isValid = %sDU_Deserialize%s(&structuredData->%s, outputNb, walkingNb, packetRaw, packetRawNb);\n",interface->preffix.c_str(),thisField->type.c_str(),thisField->name.c_str());
+		}
+		else
+		{
+			fprintf(fh,"    isValid = %sD_Deserialize%s(&structuredData->%s, outputNb, walkingNb, packetRaw, packetRawNb);\n",interface->preffix.c_str(),thisField->type.c_str(),thisField->name.c_str());
+		}
 	}
 	else if (((thisField->isNative)||(thisField->isEnum))&&(thisField->hasMultiplicity==false))
 	{

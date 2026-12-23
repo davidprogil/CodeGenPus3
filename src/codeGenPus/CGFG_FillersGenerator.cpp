@@ -174,9 +174,13 @@ void CGFG_FillersGenerator::GenerateSource(CGDM_Interface *interface)
 		fprintf(this->fhSource,"{\n");
 		for (auto & thisField : thisPacket.fields)
 		{
-			if (((thisField.isStructure)||(thisField.isUserCode))&&(thisField.type!="variable"))
+			if (((thisField.isStructure)&&(thisField.isUserCode))&&(thisField.type!="variable"))
 			{
 				fprintf(this->fhSource,"  memcpy(&target->%s, %s, sizeof(%s_t));\n",thisField.name.c_str(),thisField.name.c_str(),thisField.type.c_str());
+			}
+			else if (((thisField.isStructure)&&(thisField.isUserCode==false))&&(thisField.type!="variable"))
+			{
+				fprintf(this->fhSource,"  memcpy(&target->%s, %s, sizeof(%s_%s_t));\n",thisField.name.c_str(),thisField.name.c_str(),interface->preffix.c_str(),thisField.type.c_str());
 			}
 			else if (thisField.hasMultiplicity)
 			{
@@ -306,6 +310,7 @@ void WriteSizersSignature(FILE *fh,CGDM_Interface *interface,bool isPrototype)
 		}
 	}
 }
+
 void WriteFunctionSignature(FILE *fh,CGDM_Packet *packet,CGDM_Interface *interface)
 {
 	fprintf(fh,"void %sF_Fill%s(%s_%s_t *target",interface->preffix.c_str(),packet->name.c_str(),interface->preffix.c_str(),packet->name.c_str());
@@ -316,14 +321,22 @@ void WriteFunctionSignature(FILE *fh,CGDM_Packet *packet,CGDM_Interface *interfa
 		{
 			fprintf(fh,", void ");
 		}
-		else if (thisField.isEnum)
+		else if (thisField.isNative==false)
 		{
-			fprintf(fh,", %s_%s_t ",interface->preffix.c_str(),thisField.type.c_str());
+			if (thisField.isUserCode==true)
+			{
+				fprintf(fh,", %s_t ",thisField.type.c_str());
+			}
+			else
+			{
+				fprintf(fh,", %s_%s_t ",interface->preffix.c_str(),thisField.type.c_str());
+			}
 		}
 		else
 		{
 			fprintf(fh,", %s_t ",thisField.type.c_str());
 		}
+
 		//pointer
 		if ((thisField.type=="variable")||(thisField.hasMultiplicity)||(thisField.isStructure)||(thisField.isUserCode))
 		{
@@ -347,7 +360,21 @@ void GenerateFieldDeclaration(FILE *fh,CGDM_Field *thisField,std::vector <CGDM_F
 	{
 		if (thisField->isEnum==false)
 		{
-			fprintf(fh,"  %s_t ",thisField->type.c_str());
+			if (thisField->isNative==true)
+			{
+				fprintf(fh,"  %s_t ",thisField->type.c_str());
+			}
+			else
+			{
+				if (thisField->isUserCode==true)
+				{
+					fprintf(fh,"  %s_t ",thisField->type.c_str());
+				}
+				else
+				{
+					fprintf(fh,"  %s_%s_t ",interface->preffix.c_str(),thisField->type.c_str());
+				}
+			}
 		}
 		else
 		{

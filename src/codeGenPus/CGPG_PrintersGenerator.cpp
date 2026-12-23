@@ -202,7 +202,20 @@ bool generateFieldPrinter(FILE *fh,CGDM_Field *thisField,CGDM_Interface *interfa
 		fprintf(fh, "  printf(\"\\t %s: \");\n", thisField->name.c_str());
 		fprintf(fh, "  for (uint16_t %sIx = 0; %sIx < structureData->%s; %sIx++)\n", thisField->name.c_str(), thisField->name.c_str(), thisField->multiplicityFromField.c_str(), thisField->name.c_str());
 		fprintf(fh, "  {\n");
-		fprintf(fh, "      printf(\"%%d \", structureData->%s[%sIx]);\n", thisField->name.c_str(), thisField->name.c_str());
+		if (thisField->isEnum)
+		{
+			fprintf(fh, "    uint8_t %sLabel[%sP_LABELSIZE_NB];\n", thisField->name.c_str(), interface->preffix.c_str());
+			fprintf(fh, "    %sP_Print%s(%sLabel, structureData->%s[%sIx]);\n", interface->preffix.c_str(), thisField->type.c_str(), thisField->name.c_str(), thisField->name.c_str(), thisField->name.c_str());
+			fprintf(fh, "    printf(\"%%d - %%s \", structureData->%s[%sIx], %sLabel);\n", thisField->name.c_str(), thisField->name.c_str(), thisField->name.c_str());
+		}
+		else if (thisField->isStructure)
+		{
+			fprintf(fh, "    %sP_Print%s(&structureData->%s[%sIx]);\n", interface->preffix.c_str(), thisField->type.c_str(), thisField->name.c_str(), thisField->name.c_str());
+		}
+		else
+		{
+			fprintf(fh, "    printf(\"%%d \", structureData->%s[%sIx]);\n", thisField->name.c_str(), thisField->name.c_str());
+		}
 		fprintf(fh, "  }\n");
 		fprintf(fh, "  printf(\"\\n\");\n");
 	}

@@ -172,11 +172,17 @@ void generateFieldSerializer(FILE *fh,CGDM_Field *thisField,CGDM_Interface *inte
 		}
 	}
 	//user code or structure
-	else if ((thisField->isStructure)||(thisField->isUserCode))
+	else if ((thisField->isStructure)&&(thisField->isUserCode))
 	{
 		//TODO ASWSU_SerializeCCSDS_PrimaryHeader(target, targetNb, totalDataSize, &structuredData->ccsdsPrimaryHeader);
-		fprintf(fh,"  %sSU_Serialize%s(target, targetNb, totalDataSize, &structuredData->%s);\n",
-				interface->preffix.c_str(),thisField->type.c_str(),thisField->name.c_str());
+		fprintf(fh,"  %sSU_Serialize%s(target, targetNb, totalDataSize, &structuredData->%s%s);\n",
+				interface->preffix.c_str(),thisField->type.c_str(),thisField->name.c_str(),multiplicityIndex->c_str());
+	}
+	else if ((thisField->isStructure)&&(thisField->isUserCode==false))
+	{
+		//TODO ASWSU_SerializeCCSDS_PrimaryHeader(target, targetNb, totalDataSize, &structuredData->ccsdsPrimaryHeader);
+		fprintf(fh,"  %sS_Serialize%s(target, targetNb, totalDataSize, &structuredData->%s%s);\n",
+				interface->preffix.c_str(),thisField->type.c_str(),thisField->name.c_str(),multiplicityIndex->c_str());
 	}
 	else if (((thisField->isNative)||(thisField->isEnum))&&(thisField->hasMultiplicity==false))
 	{

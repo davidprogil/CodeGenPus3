@@ -380,11 +380,18 @@ bool generateFieldValidator(FILE *fh,CGDM_Field *thisField,CGDM_Interface *inter
 		toValidate=true;
 	}
 	//user-code
-	else if ((thisField->isStructure)||(thisField->isUserCode))
+	else if ((thisField->isStructure))
 	{
 		fprintf(fh,"	if (isValid == M_TRUE)\n");
 		fprintf(fh,"	{\n");
-		fprintf(fh,"		isValid = %sVU_Validate%s(&structuredData->%s, failureId, failureInfo, parameterCounter);\n",interface->preffix.c_str(),thisField->type.c_str(), thisField->name.c_str());
+		if (thisField->isUserCode)
+		{
+			fprintf(fh,"		isValid = %sVU_Validate%s(&structuredData->%s, failureId, failureInfo, parameterCounter);\n",interface->preffix.c_str(),thisField->type.c_str(), thisField->name.c_str());
+		}
+		else
+		{
+			fprintf(fh,"		isValid = %sV_%s(&structuredData->%s, failureId, failureInfo, parameterCounter);\n",interface->preffix.c_str(),thisField->type.c_str(), thisField->name.c_str());
+		}
 		fprintf(fh,"	}\n");
 		toValidate=true;
 	}
